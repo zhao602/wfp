@@ -57,7 +57,9 @@ sso = [
 
 # 测试依赖：单元/集成/契约/性能测试所需
 # （test_sso_verification 生成测试证书/RSA 密钥需 cryptography；
-#   python-multipart 使 multipart 契约测试与本地开发环境一致地走完整注册路径）
+#   python-multipart 使 multipart 契约测试与本地开发环境一致地走完整注册路径；
+#   asyncpg 供 B14 PG 断连故障注入套件作 monkeypatch 目标（模块级导入，
+#   生产侧 _get_pool 惰性导入——CI 无本地全局包时收集即失败，2026-11-26 实证））
 test = [
     "pytest>=8.0",
     "pytest-asyncio>=0.23",
@@ -67,6 +69,7 @@ test = [
     "lxml>=4.9",
     "cryptography>=41",
     "python-multipart>=0.0.9",
+    "asyncpg>=0.29",
 ]
 
 # wfp 命令行入口（arch_review_v2 5.1，CHG-17；GK-09：依赖段零改动，仅追加本段）
