@@ -1,18 +1,19 @@
 # wfp-sdk 发布 runbook（B8b · N3）
 
-> 状态（2026-11-22）：打包元数据完备、构建产物可复现（`python -m build` +
-> `twine check` 通过）、干净 venv 安装 + 免 LLM demo 验证通过。
-> PyPI 真实上传待凭据（用户裁决：本地先行，凭据后补）。
-> 包名可用性已验证（2026-11-22 pypi.org/pypi/wfp-sdk/json → 404）；
-> 上传前按 §0 预检 #3 复核一次。
+> 状态（2026-11-29 复核）：**已发布**——`wfp-sdk` 0.3.0 于 2026-11-24 上传 PyPI
+> （wheel 13601B + sdist 13026B，owner zhao602，pypi.org/project/wfp-sdk/）。
+> 2026-11-29 复核实测：干净 venv `pip install wfp-sdk==0.3.0`（真实 PyPI）安装 +
+> import + 9 方法面全过（§7 验证记录）。已发布元数据两瑕疵在案（PyPI 版本不可删，
+> 待 0.3.1 覆盖）：①Homepage/Repository 为仓库更名前旧 URL（重定向可达）；
+> ②包内 README 版本头 0.2.0 ≠ 包版本 0.3.0。本 runbook 自此转入「再发布/升级」用途。
 
 ## 0. 预检清单（上传前逐项核对）
 
 | # | 项 | 状态 |
 |---|---|---|
-| 1 | `sdk/pyproject.toml` `[project.urls]` 回填真实 Homepage/Repository（当前为注释占位） | 待 remote 确定后回填 |
+| 1 | `sdk/pyproject.toml` `[project.urls]` 回填真实 Homepage/Repository（当前为注释占位） | 已回填（2026-11-24；2026-11-26 随仓库更名更新为 `github.com/zhao602/wfp`） |
 | 2 | `LICENSE` 版权主体占位 `wfp-orchestration contributors` 替换（法人主体确定后） | 待定 |
-| 3 | PyPI 包名 `wfp-sdk` 可用性复核：`curl -s https://pypi.org/pypi/wfp-sdk/json` 应 404 | 已验证可用（2026-11-22） |
+| 3 | PyPI 包名 `wfp-sdk` 可用性复核：`curl -s https://pypi.org/pypi/wfp-sdk/json` 应 404 | 2026-11-22 验证可用（404）→ 2026-11-24 起被自有包占用（JSON 200） |
 | 4 | 版本三处同步（根 / sdk / web 同一版本号） | v0.2.0 已同步 |
 | 5 | 全量门禁绿（pytest 3468 exit 0 / typecheck 13 零新增 / vitest 1007+13） | 2026-11-22 实测绿 |
 
@@ -85,3 +86,14 @@ python sdk\demo\demo.py --base-url http://127.0.0.1:8310   # DEMO PASS
   `https://pypi.org/manage/project/wfp-sdk/releases/` → yank。
 - yank 后 `pip install wfp-sdk` 不再默认命中该版本，已安装环境不受影响；
   已知问题修复后按 PATCH 版本重新上传（`0.2.1`），禁止复用同一版本号重传。
+
+## 7. 发布验证记录
+
+### 0.3.0（2026-11-24 上传；2026-11-29 复核）
+
+- 干净 venv `pip install wfp-sdk==0.3.0`（真实 PyPI，wheel 13601B）：安装成功；
+  `import wfp_sdk` OK；`WorkflowClient` 9 方法面全在位；httpx 0.29.0 依赖解析正常。
+- 元数据瑕疵（PyPI 版本不可删，待 0.3.1 覆盖）：①Homepage/Repository 为仓库更名前
+  旧 URL `wfp-orchestration`（GitHub 重定向仍可达）；②包内 README 版本头 0.2.0 ≠
+  包版本 0.3.0（`sdk/README.md` 未随发布同步）。
+- §5 发布后动作缺口：`CHANGELOG.md` [0.3.0] 段未补 SDK 发布记录行（在案待补）。
