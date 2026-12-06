@@ -4,11 +4,11 @@
 
 > **版本口径**：本文件只呈现 0.x 一条序列，`pyproject.toml`（根 / SDK / web）与 git tag 同源。
 > 0.1.0 为 2026-09 早期单体验证阶段的里程碑快照（原记 1.1.0–1.4.0，同日出账，已归并）；
-> 此后每次对外交付升一位。下一版本号 **0.4.0**，对应本文「未发布」段。
+> 此后每次对外交付升一位。下一版本号 **0.3.1**，对应本文「未发布」段。
 
 ---
 
-## [0.4.0] - 未发布
+## [0.3.1] - 未发布
 
 ### M4 引擎解耦（B10/A1）
 
@@ -397,6 +397,15 @@
   apiTypes 25·31）/ run_local_ci ALL PASS / ruff 全仓 0 违规；**版本
   维持 0.3.0**（交付面加固，无 API 变更）。
 
+### SDK 发行与元数据修正（N3/C1，2026-11-29）
+
+- **`wfp-sdk` 0.3.1 上架 PyPI**（sdist 13241B + wheel 13757B，twine check
+  双 PASSED）——覆盖 0.3.0 已发布元数据两瑕疵：①Homepage/Repository 更新为
+  仓库新址 `github.com/zhao602/wfp`（0.3.0 为更名前旧 URL，GitHub 重定向
+  仍可达）；②包内 README 版本头 0.2.0→0.3.1 同步 + 兼容矩阵补 0.3.x 行。
+- **版本口径**：SDK 先行 0.3.1；平台（根 / web）随本段收口同步升位并补
+  `v0.3.1` tag（`docs/roadmap-c-series-2026-11.md` C1 发行物闭环）。
+
 ---
 
 ## [0.3.0] - 2026-11-23
@@ -454,6 +463,13 @@
   worker 适配（M4+）；配额 `count_active_by_tenant` worker 落库口径；
   D9 heartbeat TTL 参（接口演进 M4+）；PG 事件 payload 读丢失（既有）；
   D1 realtime `/subscriptions` 恒 503（e2e 断言锁定）。
+
+### SDK 发行（N3，2026-11-24 补账）
+
+- **`wfp-sdk` 0.3.0 上架 PyPI**（2026-11-24：wheel 13601B + sdist 13026B，
+  owner zhao602，pypi.org/project/wfp-sdk/；仅依赖 `httpx>=0.24`）；
+  2026-11-29 复核实测干净 venv 可装、`WorkflowClient` 9 方法面在位
+  （`docs/release-sdk.md` §7 发布验证记录）。
 
 ---
 

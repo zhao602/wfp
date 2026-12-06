@@ -96,4 +96,16 @@ python sdk\demo\demo.py --base-url http://127.0.0.1:8310   # DEMO PASS
 - 元数据瑕疵（PyPI 版本不可删，待 0.3.1 覆盖）：①Homepage/Repository 为仓库更名前
   旧 URL `wfp-orchestration`（GitHub 重定向仍可达）；②包内 README 版本头 0.2.0 ≠
   包版本 0.3.0（`sdk/README.md` 未随发布同步）。
-- §5 发布后动作缺口：`CHANGELOG.md` [0.3.0] 段未补 SDK 发布记录行（在案待补）。
+- §5 发布后动作补账：`CHANGELOG.md` [0.3.0] 段 SDK 发布记录行已补（2026-11-29）。
+
+### 0.3.1（2026-11-29 构建+上传）
+
+- 动机：覆盖 0.3.0 已发布元数据两瑕疵（Homepage/Repository 更名前旧 URL +
+  包内 README 版本头 0.2.0 未随发布同步）。
+- 构建：`python -m build --no-isolation --outdir dist .`——sdist 13241B +
+  wheel 13757B；`twine check` 双 PASSED；wheel METADATA 核验
+  `Version: 0.3.1` + Homepage/Repository=`github.com/zhao602/wfp`。
+- 上传：持有者本机 `twine upload dist\wfp_sdk-0.3.1*`（`__token__` 口径，
+  凭据不留存本机文件）。
+- 版本口径：SDK 先行 0.3.1；平台（根 / web）随 CHANGELOG [0.3.1] 段收口
+  同步升位并补 `v0.3.1` tag（`docs/roadmap-c-series-2026-11.md` C1）。
