@@ -113,5 +113,7 @@ python sdk\demo\demo.py --base-url http://127.0.0.1:8310   # DEMO PASS
 - 发布后验证（2026-12-06）：干净 venv `pip install wfp-sdk==0.3.1`
   （真实 PyPI）——安装成功；`import wfp_sdk` OK；契约 9 方法面全在位
   （另有 `close` 上下文管理器生命周期方法）；httpx 0.29.0 依赖解析正常。
-- 版本口径：SDK 先行 0.3.1；平台（根 / web）随 CHANGELOG [0.3.1] 段收口
-  同步升位并补 `v0.3.1` tag（`docs/roadmap-c-series-2026-11.md` C1）。
+- 版本口径（已收口 2026-12-06）：SDK 先行 0.3.1；平台根/web 升位 0.3.1
+  （`29a459b`）+ `v0.3.1` tag + GitHub Release（正文引 CHANGELOG 段）+ Docker
+  `orchestration-platform:0.3.1`（`e3556b576569`，238MB；容器内 `__version__`
+  =0.3.1 冒烟实测）——C1 发行物闭环全项落地（`docs/roadmap-c-series-2026-11.md`）。

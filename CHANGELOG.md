@@ -409,6 +409,11 @@
 - **已发布 0.3.1 包内两处元数据残留**（PyPI 不可改写；源已对齐 2026-12-06，
   随下版修复）：①`wfp_sdk.__version__` 报 0.3.0（构建时 `_version.py` 未同步）；
   ②作者字段为更名前旧署名 `wfp-orchestration contributors`。
+- **版本收口（2026-12-06）**：平台根/web 升位 0.3.1（`29a459b`）+ `v0.3.1`
+  annotated tag（附 B15 门禁数字）+ GitHub Release（正文引本段）+ Docker
+  `orchestration-platform:0.3.1`（`e3556b576569`，238MB；容器内
+  `orchestration_platform.__version__`=0.3.1 冒烟实测）——C1 发行物闭环全项
+  落地；下一版本号 0.4.0。
 
 ---
 
