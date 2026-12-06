@@ -12,7 +12,7 @@
 | # | 项 | 状态 |
 |---|---|---|
 | 1 | `sdk/pyproject.toml` `[project.urls]` 回填真实 Homepage/Repository（当前为注释占位） | 已回填（2026-11-24；2026-11-26 随仓库更名更新为 `github.com/zhao602/wfp`） |
-| 2 | `LICENSE` 版权主体占位 `wfp-orchestration contributors` 替换（法人主体确定后） | 待定 |
+| 2 | `LICENSE` 版权主体占位替换（法人主体确定后）——占位已随仓库更名同步为 `wfp contributors`（2026-12-02 网页端 `df7a88a`） | 待定 |
 | 3 | PyPI 包名 `wfp-sdk` 可用性复核：`curl -s https://pypi.org/pypi/wfp-sdk/json` 应 404 | 2026-11-22 验证可用（404）→ 2026-11-24 起被自有包占用（JSON 200） |
 | 4 | 版本三处同步（根 / sdk / web 同一版本号） | v0.2.0 已同步 |
 | 5 | 全量门禁绿（pytest 3468 exit 0 / typecheck 13 零新增 / vitest 1007+13） | 2026-11-22 实测绿 |
@@ -93,12 +93,12 @@ python sdk\demo\demo.py --base-url http://127.0.0.1:8310   # DEMO PASS
 
 - 干净 venv `pip install wfp-sdk==0.3.0`（真实 PyPI，wheel 13601B）：安装成功；
   `import wfp_sdk` OK；`WorkflowClient` 9 方法面全在位；httpx 0.29.0 依赖解析正常。
-- 元数据瑕疵（PyPI 版本不可删，待 0.3.1 覆盖）：①Homepage/Repository 为仓库更名前
+- 元数据瑕疵（PyPI 版本不可删；已由 0.3.1 覆盖，2026-12-06 上架复核两瑕疵均消）：①Homepage/Repository 为仓库更名前
   旧 URL `wfp-orchestration`（GitHub 重定向仍可达）；②包内 README 版本头 0.2.0 ≠
   包版本 0.3.0（`sdk/README.md` 未随发布同步）。
 - §5 发布后动作补账：`CHANGELOG.md` [0.3.0] 段 SDK 发布记录行已补（2026-11-29）。
 
-### 0.3.1（2026-11-29 构建+上传）
+### 0.3.1（2026-11-29 构建；2026-12-06 上传）
 
 - 动机：覆盖 0.3.0 已发布元数据两瑕疵（Homepage/Repository 更名前旧 URL +
   包内 README 版本头 0.2.0 未随发布同步）。
@@ -106,6 +106,12 @@ python sdk\demo\demo.py --base-url http://127.0.0.1:8310   # DEMO PASS
   wheel 13757B；`twine check` 双 PASSED；wheel METADATA 核验
   `Version: 0.3.1` + Homepage/Repository=`github.com/zhao602/wfp`。
 - 上传：持有者本机 `twine upload dist\wfp_sdk-0.3.1*`（`__token__` 口径，
-  凭据不留存本机文件）。
+  凭据不留存本机文件）——2026-12-06T04:36Z 上架成功；PyPI JSON 复核产物
+  sha256 与本地构建逐字节一致（wheel
+  `774200fdd1f0cabe59b6f55931eca6a79786f0cac782ff2cdeb073fe80e4cf1e` /
+  sdist `f8e6e8f330cb5f570f594ccd29133fc7012d60f579c6bbc12ec086a413833e36`）。
+- 发布后验证（2026-12-06）：干净 venv `pip install wfp-sdk==0.3.1`
+  （真实 PyPI）——安装成功；`import wfp_sdk` OK；契约 9 方法面全在位
+  （另有 `close` 上下文管理器生命周期方法）；httpx 0.29.0 依赖解析正常。
 - 版本口径：SDK 先行 0.3.1；平台（根 / web）随 CHANGELOG [0.3.1] 段收口
   同步升位并补 `v0.3.1` tag（`docs/roadmap-c-series-2026-11.md` C1）。

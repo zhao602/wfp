@@ -62,6 +62,10 @@ git push origin v0.2.0         # tag 一并推送
 
 ## 6. 待办登记（后补项）
 
-- LICENSE 版权主体当前为占位 `wfp-orchestration contributors`——法人主体确定后，
-  一次文本替换（`LICENSE` 附录版权行 + 各源文件如需头部声明时统一追加）。
+- LICENSE 版权主体当前为占位 `wfp contributors`（2026-12-02 随仓库更名网页端
+  修订，`df7a88a`）——法人主体确定后，一次文本替换（`LICENSE` 附录版权行 +
+  各源文件如需头部声明时统一追加）。
+- `sdk/pyproject.toml` 作者字段仍为 `wfp-orchestration contributors`（已发布
+  0.3.1 亦然，PyPI 元数据不可改写）——随下一次 SDK 发版同步为
+  `wfp contributors`。
 - `ci.yml` 内「15 个 YAML」注释为历史口径（现为 16），随下次触碰 CI 文件时顺带修正。

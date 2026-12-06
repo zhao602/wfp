@@ -397,10 +397,11 @@
   apiTypes 25·31）/ run_local_ci ALL PASS / ruff 全仓 0 违规；**版本
   维持 0.3.0**（交付面加固，无 API 变更）。
 
-### SDK 发行与元数据修正（N3/C1，2026-11-29）
+### SDK 发行与元数据修正（N3/C1，2026-11-29 构建 / 2026-12-06 上架）
 
-- **`wfp-sdk` 0.3.1 上架 PyPI**（sdist 13241B + wheel 13757B，twine check
-  双 PASSED）——覆盖 0.3.0 已发布元数据两瑕疵：①Homepage/Repository 更新为
+- **`wfp-sdk` 0.3.1 上架 PyPI**（2026-12-06：sdist 13241B + wheel 13757B，
+  twine check 双 PASSED；PyPI 发布摘要与本地构建 sha256 逐字节一致；
+  干净 venv 真源安装验证 PASS）——覆盖 0.3.0 已发布元数据两瑕疵：①Homepage/Repository 更新为
   仓库新址 `github.com/zhao602/wfp`（0.3.0 为更名前旧 URL，GitHub 重定向
   仍可达）；②包内 README 版本头 0.2.0→0.3.1 同步 + 兼容矩阵补 0.3.x 行。
 - **版本口径**：SDK 先行 0.3.1；平台（根 / web）随本段收口同步升位并补
