@@ -1,129 +1,146 @@
-# wfp —— 企业级多 Agent 工作流编排与治理平台
+# wfp
 
-> **YAML 声明式 + 画布双模编辑、单机可跑、面向私有化、可整嵌**的多 Agent 工作流编排与治理平台。
->
-> Apache-2.0（[LICENSE](LICENSE)）｜差异化定位：[docs/differentiation-strategy-2026-11.md](docs/differentiation-strategy-2026-11.md)
+**A YAML-first orchestration engine for data pipelines: ingestion, 21 cleaning and transform operators, and LLM or agent nodes inside the same DAG.**
+Definitions are validated, diffable and portable; execution supports parallel fan-out with checkpoint resume; the engine can be embedded into someone else's product.
 
-## 嵌入 SDK（wfp-sdk）
+**English** | [简体中文](README.zh-CN.md)
 
-同步客户端，仅依赖 `httpx`，零平台内部依赖——校验 / 提交 / 触发 / 订阅 / 取消 / 取结果：
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Spec](https://img.shields.io/badge/spec_version-1.0%20%7C%201.1-brightgreen.svg)](docs/yaml-spec.md)
+
+Most workflow tools make you choose: data pipelines (Airflow, Dagster, Bruin) or agent frameworks (LangGraph, CrewAI). Pipelines that need both end up gluing two systems together, and the workflow definition ends up locked inside whichever product owns it.
+
+wfp takes the other position. One YAML document describes both sides — `data_source` → 21 transform operators → `agent` / `llm` / `supervisor` nodes → `output_display` — and that document is a contract, not a config file. Validate it in CI, diff it across versions, run it on two different runtimes, or embed the engine behind your own UI.
+
+## Design choices
+
+| Choice | What it means in practice |
+| --- | --- |
+| **The definition outlives the product** | `wfp validate / diff / graph / run` as a CLI, with semantic diff wired into CI. `spec_version` 1.x follows a [published compatibility promise](docs/spec-versioning.md) (additive only). |
+| **Data and agents share one DAG** | 14 node types, 21 data-transform operators (structure / cleaning / compute / escape hatch), 10+ source connectors, plus `agent`, `supervisor`, `llm` and `dynamic_injector` as first-class nodes. |
+| **Execution is resumable, not just retryable** | Single-cursor deterministic scheduler with parallel fan-out regions (`wait_all / wait_any / n_of_m`), per-branch checkpoints, resume after failure, rollback and replay. |
+| **Embeddable by design** | Python SDK, tenant-scoped row-level security, quota metering, SSE/Webhook event egress, white-label build. Apache-2.0, so embedding it in a commercial multi-tenant product is permitted. |
+| **Runs on one machine** | `local_file` storage plus a single process is a complete deployment. PostgreSQL / Redis are optional upgrades, not prerequisites. |
+
+## Embed SDK
+
+Synchronous client, `httpx` only, zero dependency on platform internals — validate / submit / start / subscribe / cancel / fetch:
 
 ```bash
-# 从源码构建安装（PyPI 发布 runbook：docs/release-sdk.md）
+# From PyPI (published 2026-11-24; verification: docs/release-sdk.md §7)
+pip install wfp-sdk
+
+# Or build from source
 cd sdk
-python -m pip wheel . --no-deps -w dist
-python -m pip install dist/wfp_sdk-0.2.0-py3-none-any.whl
+python -m build --wheel --outdir dist
+python -m pip install dist/wfp_sdk-0.3.1-py3-none-any.whl
 ```
 
 ```python
 from wfp_sdk import WorkflowClient
 
-YAML = "..."  # 工作流 YAML 文本（spec_version 1.0/1.1）
+YAML = "..."  # workflow definition (spec_version 1.0 / 1.1)
 
 with WorkflowClient("http://127.0.0.1:8310") as client:
-    report = client.validate_definition(YAML)      # 1 校验（恒返报告）
-    client.submit_definition(YAML)                 # 2 提交定义
-    info = client.start_instance("wf_demo", YAML, inputs={"query": 1})   # 3 触发执行
-    for event in client.stream_events(info.instance_id):                 # 4 SSE 订阅
+    report = client.validate_definition(YAML)      # 1 validate (always returns a report)
+    client.submit_definition(YAML)                 # 2 register definition
+    info = client.start_instance("wf_demo", YAML, inputs={"query": 1})   # 3 trigger
+    for event in client.stream_events(info.instance_id):                 # 4 SSE subscribe
         print(event.event_type)
-    client.wait_for_completion(info.instance_id)   # 5 等待终态
-    print(client.get_results(info.instance_id).outputs)                  # 6 取结果
+    client.wait_for_completion(info.instance_id)   # 5 await terminal state
+    print(client.get_results(info.instance_id).outputs)                  # 6 read results
 ```
 
-9 方法面 / 同构错误家族 / 租户鉴权契约见 [sdk/README.md](sdk/README.md)；
-冻结契约见 [docs/sdk-contract.md](docs/sdk-contract.md)。免 LLM 端到端演示：
-`sdk/demo/demo.py`。
+The 9-method surface (plus `close`), the isomorphic error family and the tenant auth contract are in [sdk/README.md](sdk/README.md); the frozen contract is [docs/sdk-contract.md](docs/sdk-contract.md). A no-LLM end-to-end demo lives at `sdk/demo/demo.py`.
 
-## 项目定位
+## Capability layers
 
-以 **YAML 声明式工作流契约为核心**（YAML 即接口：可校验、可 diff、可迁移），配合 **React Flow 可视化画布**双向编辑，覆盖「编排—执行—治理—生态」四层能力面。单机零外部依赖可跑通全链路（local_file 存储 + SQLite 级部署复杂度），面向私有化场景交付。
-
-## 四层能力面
-
-| 层 | 能力 | 主要落点 |
+| Layer | What it covers | Where |
 | --- | --- | --- |
-| **编排** | YAML 声明式定义（spec_version v1.0/1.1 兼容解析 + 拓扑校验，[1.x 只增不删承诺](docs/spec-versioning.md)）、画布双向编辑、14 类节点、自然语言编排、范例库（12 套 / 16 个 YAML） | `web/src/canvas/`、`src/orchestration_platform/workflow/`、`examples/` |
-| **执行** | 图状态机引擎：**单游标确定性调度 + 并行扇出区域**（`wait_all / wait_any / n_of_m` + 失败游标恢复，范例 [examples/parallel_execution/parallel_fanout.yaml](examples/parallel_execution/parallel_fanout.yaml)）、检查点恢复、回滚与重放、SSE 执行可视化、HITL 人工审批、定时/手动触发 | `src/orchestration_platform/engine/`、`web/src/execution-visualization/` |
-| **治理** | RBAC + ABAC、多租户、审计、[计量计费与用量对账](docs/metering-quota-guide.md)、治理驾驶舱、评估、墓碑标记、沙箱策略、SSO 企业身份（SAML 2.0/OIDC 断言验签落地，roadmap S2） | `src/orchestration_platform/api/routers/governance/`、`web/src/governance/` |
-| **生态** | Agent/Tool 市场、贡献与开发提交流、插件节点 SDK、企业连接器、Agent 发现、向量知识库 | `src/orchestration_platform/api/routers/`、`web/src/market/` 等 |
+| **Orchestration** | YAML definition (v1.0/1.1 parsing + topology validation), two-way canvas editing, 14 node types, natural-language authoring, example library (12 sets / 16 YAMLs) | `web/src/canvas/`, `src/orchestration_platform/workflow/`, `examples/` |
+| **Execution** | Graph state machine: deterministic single-cursor scheduling + parallel fan-out regions, checkpoint resume, rollback and replay, SSE live execution view, human-in-the-loop approval, scheduled and manual triggers | `src/orchestration_platform/engine/`, `web/src/execution-visualization/` |
+| **Governance** | RBAC + ABAC, multi-tenancy, audit, [metering / billing and usage reconciliation](docs/metering-quota-guide.md), governance console, evaluation, tombstone markers, sandbox policy, enterprise SSO (SAML 2.0 / OIDC) | `src/orchestration_platform/api/routers/governance/`, `web/src/governance/` |
+| **Ecosystem** | Agent and tool marketplace, plugin node SDK, enterprise connectors, agent discovery, vector knowledge base | `src/orchestration_platform/api/routers/`, `web/src/market/` |
 
-## 快速上手
+## Quick start
 
 ```bash
-# 1. 配置环境变量（示例值均为占位符，按实际环境替换）
+# 1. Environment (sample values are placeholders — replace them)
 cp .env.example .env
 
-# 2. 启动后端（Python 3.10+）
+# 2. Backend (Python 3.10+)
 pip install -e ".[test]"
 uvicorn orchestration_platform.api.application_factory:create_app --factory --host 0.0.0.0 --port 8000
 curl http://localhost:8000/healthz
 
-# 3. 启动前端
+# 3. Frontend
 cd web
 npm install
-npm run dev   # http://localhost:5173，API 请求自动代理至 :8000
+npm run dev   # http://localhost:5173, API proxied to :8000
 ```
 
-Docker Compose 一键形态（api + postgres）见 [docs/deploy.md](docs/deploy.md) 与 `docker-compose.yml`。
+One-command form (`api` + `postgres`) via Docker Compose: see [docs/deploy.md](docs/deploy.md) and `docker-compose.yml`.
 
-关键环境变量（完整开关矩阵见 [docs/config.md](docs/config.md)）：
+Key environment variables (full switch matrix in [docs/config.md](docs/config.md)):
 
-| 环境变量 | 说明 | 默认值 |
+| Variable | Purpose | Default |
 | --- | --- | --- |
-| API_HOST / API_PORT | API 监听地址 / 端口 | 0.0.0.0 / 8000 |
-| API_ACCESS_TOKEN | 接口访问令牌 | 占位符（部署前必改） |
-| STORAGE_BACKEND | 存储后端 | local_file |
-| LLM_PRIMARY_BASE_URL / _API_KEY / _MODEL | 主模型接入 | 占位符（需配置） |
+| `API_HOST` / `API_PORT` | Listen address / port | `0.0.0.0` / `8000` |
+| `API_ACCESS_TOKEN` | API access token | placeholder — **must** be changed before deployment |
+| `STORAGE_BACKEND` | Storage backend | `local_file` |
+| `LLM_PRIMARY_BASE_URL` / `_API_KEY` / `_MODEL` | Primary model access | placeholders — required |
 
-## 双运行时与边界（如实声明）
+## Dual runtime, and where it stops
 
-- 内置图状态机引擎为主运行时；LangGraph 为**严格子集**适配（单源 node 语义，
-  `langgraph_runtime_enabled` 开关默认关闭）——13 例等价矩阵与子集外五类场景
-  见 [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md)。
-- resume/rollback/replay 等子集外方法级声明见
-  [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md)（B8e，A5）。
-- PostgreSQL / Redis 未配置时降级 local_file / 内存实现；postgres profile 依赖
-  缺失时显式报错、不静默降级。
-- 工作流定义规范版本治理（`spec_version` 1.x 只增不删三承诺）见
-  [docs/spec-versioning.md](docs/spec-versioning.md)。
+Stated explicitly rather than implied:
 
-## 前端结构要点
+- The built-in graph state machine is the primary runtime. LangGraph is a **strict subset** adapter (single-source node semantics, `langgraph_runtime_enabled` defaults to off). The 13-case equivalence matrix and the five out-of-subset scenarios are in [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md).
+- Method-level declarations for `resume` / `rollback` / `replay` and other out-of-subset behaviour: [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md).
+- Without PostgreSQL or Redis the platform degrades to `local_file` / in-memory. The `postgres` profile fails loudly instead of degrading silently.
+- `spec_version` governance — the three additive-only commitments of 1.x — is in [docs/spec-versioning.md](docs/spec-versioning.md).
 
-- **画布配置面板**：`web/src/canvas/NodeConfigurationPanel.tsx`（调度壳）+ `web/src/canvas/panels/`——12 个节点类型子表单目录（trigger / agent / tool / data_source / control_flow / subworkflow / dynamic_injector / data_transform / output_display / vector_knowledge_base / llm / code）与 `panels/shared/` 共享基元（Field / PanelIcon / panelStyle / OutputContractSection）。
-- **API 客户端层**：15 个领域客户端统一经 `web/src/api/httpClient.ts` 基元（token 注入 / 错误映射 / 超时 / 重试幂等限定默认关闭），错误对象统一 `ApiError` 族（分层：transport / auth / tenant / business / validation）。
-- **管理后台**：18 个面板 4 组（画布与编排 / 安全与合规 / 生态与扩展 / 评估与发现）。
+## Frontend layout
 
-## 测试
+- **Node configuration panel**: `web/src/canvas/NodeConfigurationPanel.tsx` (shell) + `web/src/canvas/panels/` — one sub-form per node type and shared primitives in `panels/shared/`.
+- **API client layer**: 15 domain clients over a single `web/src/api/httpClient.ts` primitive (token injection, error mapping, timeout, idempotent retry off by default); one `ApiError` family split into transport / auth / tenant / business / validation.
+- **Admin console**: 18 panels in 4 groups (canvas and orchestration, security and compliance, ecosystem and extensions, evaluation and discovery).
+
+## Testing
 
 ```bash
-# 后端（单元 + 集成，全量 exit 0 为门禁口径；最近实测 3490 collected，2026-11-23）
-PYTHONPATH=src python -m pytest
+# Backend — unit + integration; a fully passing run is the gate
+PYTHONPATH=src python -m pytest        # 3908 collected (B15 gate, 2026-11-25)
 
-# 前端（逐文件运行）
-cd web && npx vitest run <测试文件路径>
-npx tsc --noEmit   # 类型检查（13 基线错误为已知存量，口径零新增）
+# Frontend
+cd web && npx vitest run <test-file>
+npx tsc --noEmit                        # zero-error gate (13-error legacy baseline cleared 2026-11-25)
 ```
 
-详见 [docs/testing.md](docs/testing.md)。
+See [docs/testing.md](docs/testing.md).
 
-## 文档索引
+## Documentation
 
-| 文档 | 内容 |
+Design documents are currently written in Chinese; the YAML spec, API reference and SDK contract are structural and readable without it.
+
+| Document | Contents |
 | --- | --- |
-| [docs/yaml-spec.md](docs/yaml-spec.md) | 工作流定义 YAML 规范（声明式契约） |
-| [docs/spec-versioning.md](docs/spec-versioning.md) | 规范版本治理（HC-02 兼容承诺 / 1.x 只增不删） |
-| [docs/sdk-contract.md](docs/sdk-contract.md) | 嵌入 SDK 契约（冻结） |
-| [docs/config.md](docs/config.md) | 配置开关矩阵与环境变量映射 |
-| [docs/api-reference.md](docs/api-reference.md) | API 端点清单（路径前缀 / 认证要求 / 错误码口径） |
-| [docs/deploy.md](docs/deploy.md) | 部署指南（源码 / Docker Compose） |
-| [docs/benchmark.md](docs/benchmark.md) | 性能基线（四基准 / 两遍法口径 / 复现命令） |
-| [docs/repo-release.md](docs/repo-release.md) | 仓库推送与发布 runbook（remote / tag / CI） |
-| [docs/testing.md](docs/testing.md) | 测试运行说明 |
-| [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md) | 双运行时等价矩阵与边界（内置引擎 × LangGraph） |
-| [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md) | 双运行时边界与能力声明（子集外方法级声明 / SSO 验签落地核对） |
-| [docs/metering-quota-guide.md](docs/metering-quota-guide.md) | 计量配额闭环（执行级记账 / 429 超配额契约 / 用量对账） |
-| [docs/architecture-review-2026-11.md](docs/architecture-review-2026-11.md) | 架构评审基线（2026-11） |
-| [docs/differentiation-strategy-2026-11.md](docs/differentiation-strategy-2026-11.md) | 差异化定位与竞争策略 |
-| [docs/project-status-and-roadmap-2026-11.md](docs/project-status-and-roadmap-2026-11.md) | 项目状态与 B 批次路线图 |
-| [docs/roadmap-v3-longterm-execution-2026-11.md](docs/roadmap-v3-longterm-execution-2026-11.md) | V3 长期执行方案与实现路径（B9–B16 批次化） |
-| [docs/phase4_ecosystem_summary.md](docs/phase4_ecosystem_summary.md) | 生态阶段能力摘要 |
+| [docs/yaml-spec.md](docs/yaml-spec.md) | Workflow definition spec (the declarative contract) |
+| [docs/spec-versioning.md](docs/spec-versioning.md) | Version governance: 1.x additive-only commitments |
+| [docs/sdk-contract.md](docs/sdk-contract.md) | Embed SDK contract (frozen) |
+| [docs/api-reference.md](docs/api-reference.md) | Endpoint inventory: prefixes, auth requirements, error codes |
+| [docs/config.md](docs/config.md) | Configuration switch matrix and env-var mapping |
+| [docs/deploy.md](docs/deploy.md) | Deployment guide (source / Docker Compose) |
+| [docs/benchmark.md](docs/benchmark.md) | Performance baselines, two-pass methodology, reproduction commands |
+| [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md) | Dual-runtime equivalence matrix and boundaries |
+| [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md) | Capability declarations outside the LangGraph subset |
+| [docs/metering-quota-guide.md](docs/metering-quota-guide.md) | Metering and quota loop: per-run accounting, 429 contract, reconciliation |
+| [docs/architecture-review-2026-11.md](docs/architecture-review-2026-11.md) | Architecture review baseline (2026-11) |
+| [docs/differentiation-strategy-2026-11.md](docs/differentiation-strategy-2026-11.md) | Differentiation and competitive positioning |
+| [docs/project-status-and-roadmap-2026-11.md](docs/project-status-and-roadmap-2026-11.md) | Status and batch roadmap |
+| [docs/roadmap-c-series-2026-11.md](docs/roadmap-c-series-2026-11.md) | Current execution plan: from capability to evidence (C-series) |
+| [examples/README.md](examples/README.md) | 12 worked examples |
+
+## License
+
+[Apache-2.0](LICENSE).
