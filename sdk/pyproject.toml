@@ -29,7 +29,7 @@ classifiers = [
 ]
 keywords = ["workflow", "orchestration", "agent", "llm", "sdk", "automation"]
 authors = [
-    {name = "wfp-orchestration contributors"},
+    {name = "wfp contributors"},
 ]
 
 # 已按 docs/release-sdk.md 预检清单 #1 回填真实地址（2026-11-24）。
