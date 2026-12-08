@@ -62,6 +62,6 @@ SSO 对外不再带实验性标注；README 能力表与 `docs/sso_integration_g
 
 - [等价矩阵与 E1~E5 口径](langgraph-equivalence-matrix.md)（13 例；§1 主表由 `scripts/generate_dual_runtime_matrix.py` 生成，勿手改——一致性测试 `tests/unit/test_generate_dual_runtime_matrix.py` 守护）
 - [等价复现（wfp equivalence）](equivalence-repro.md)（c-series C3：`--suite` 13 检查套件 / 单 YAML 对比 / 三态报告与边界声明）
-- [性能基线](benchmark.md)（B8c，四基准）
+- [性能基准](benchmark.md)（c-series C5 重测，四基准）
 - [架构评审基线](architecture-review-2026-11.md)
 - [roadmap-v3](roadmap-v3-2026-11.md)（A5 / S2 条目）· [长期执行方案](roadmap-v3-longterm-execution-2026-11.md)（S2 可插小批）
