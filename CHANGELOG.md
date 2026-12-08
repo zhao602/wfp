@@ -8,6 +8,26 @@
 
 ---
 
+## [未发布]
+
+### C2 宿主 Demo（c-series）
+
+- **examples/host-demo/**：约 200 行假 SaaS（`app.py` + `static/index.html`
+  单页原生 JS）——自有登录（内存会话）、自有界面，引擎在背后：提交/触发/状态/
+  SSE 事件/结果全部经 `wfp-sdk` 0.3.1（PyPI 安装），零平台 UI 依赖；平台令牌
+  只落宿主服务端 env（生产开启 RBAC 时宿主代码零改动——SDK 契约：租户随令牌解析）。
+- **一键演示栈**（`examples/host-demo/docker-compose.yml` 自含）：平台
+  `orchestration-platform:0.3.1`（local_file 存储，免 PostgreSQL；code 节点开）
+  + 假 SaaS `wfp-host-demo:0.3.1`；`restart: unless-stopped`；演示态治理降级
+  （RBAC/租户隔离关，与 `tests/conftest.py` 测试基线同配方）。
+- **单测**（`tests/unit/test_host_demo.py`，10 项）：登录/会话守卫/提交触发链/
+  SSE 帧格式/内嵌工作流形状；引擎交互经 FakeWorkflowClient 注入（零网络依赖）。
+- **实弹冒烟（2026-12-08，WSL Docker）**：compose 栈登录 → 提交 → 轮询
+  succeeded → 结果 `answer={"echo":"hello-c2","doubled":42.0}` → SSE 帧回放，
+  全通过；门禁 ruff 0 错误 / pytest 全量 4023 项通过（3 项既有 skip）。
+- 3 分钟演示视频（c-series C2 交付物）待录，分镜脚本见
+  `examples/host-demo/README.md`。
+
 ## [0.3.1] - 2026-12-06
 
 ### M4 引擎解耦（B10/A1）

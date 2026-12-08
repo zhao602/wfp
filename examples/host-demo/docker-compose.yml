@@ -1,0 +1,69 @@
+# =============================================================================
+# C2 宿主 Demo 栈（examples/host-demo/docker-compose.yml）
+#
+# 自含一键演示栈：平台（orchestration-platform:0.3.1，local_file 存储）+ 假 SaaS。
+# 与仓库根生产编排完全隔离（独立 compose 项目，回环绑定，内置演示令牌——
+# 仅演示用，勿暴露公网）。
+#
+# 启动：docker compose up -d --build
+# 访问：http://127.0.0.1:8320 （登录 demo / demo123）
+# 前置：根目录已构建 orchestration-platform:0.3.1 镜像。
+#
+# 平台侧要点（演示配置，非生产口径）：
+#   - CODE_NODE_ENABLED=true：演示工作流为 code 节点纯计算（免 LLM）；
+#   - 治理降级：RBAC_ENABLED=false + TENANT_ISOLATION_ENABLED=false
+#     （tests/conftest.py _TEST_ENV_BASELINE 同配方）——演示栈免鉴权；
+#   - STORAGE_BACKEND=local_file：免 PostgreSQL 起栈；
+#   - 宿主仍按生产架构持平台令牌（WFP_TOKEN 服务端注入，浏览器不可见）；
+#     生产开 RBAC 时同一份宿主代码无需改动（SDK 契约：租户随令牌解析）。
+# =============================================================================
+services:
+  platform:
+    image: orchestration-platform:0.3.1
+    # WSL 环境空闲关机重启后随 dockerd 拉起（与仓库根生产编排同策略）
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: development
+      STORAGE_BACKEND: local_file
+      LOCAL_STORAGE_ROOT: /app/.data
+      CODE_NODE_ENABLED: "true"
+      CODE_EXECUTION_CHANNEL: inprocess
+      TOKEN_VERIFY_MODE: both
+      # 演示态治理降级（tests/conftest.py _TEST_ENV_BASELINE 同配方）：
+      # RBAC 关闭后无令牌解析，租户隔离须同步关闭，否则治理链拒绝无 tenant 请求
+      TENANT_ISOLATION_ENABLED: "false"
+      API_ACCESS_TOKEN: c2-host-demo-local-token-0123456789abcdef
+      TOKEN_SIGNING_SECRET: c2-host-demo-local-signing-0123456789abcdef
+      RBAC_ENABLED: "false"
+      RBAC_BOOTSTRAP_ENABLED: "false"
+    volumes:
+      - demo-data:/app/.data
+    ports:
+      - "127.0.0.1:8310:8000"
+    healthcheck:
+      # 与生产编排同款：ProxyHandler({}) 强制直连，防容器代理劫持探活
+      test: ["CMD", "python", "-c", "import sys,urllib.request; opener=urllib.request.build_opener(urllib.request.ProxyHandler({})); sys.exit(0 if opener.open('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  host-demo:
+    build:
+      context: .
+      args:
+        # pip 镜像源注入（默认 aliyun；可 export PIP_INDEX_URL 覆盖）
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple/}
+    image: wfp-host-demo:0.3.1
+    restart: unless-stopped
+    environment:
+      WFP_BASE_URL: http://platform:8000
+      WFP_TOKEN: c2-host-demo-local-token-0123456789abcdef
+    ports:
+      - "127.0.0.1:8320:8000"
+    depends_on:
+      platform:
+        condition: service_healthy
+
+volumes:
+  demo-data:

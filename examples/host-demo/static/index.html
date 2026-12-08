@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme 数据工坊</title>
+<style>
+  :root { --brand:#4f46e5; --bg:#f5f6f8; --card:#fff; --text:#1f2430; --muted:#6b7280; --ok:#059669; --bad:#dc2626; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--brand); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; font-weight:600; }
+  #userbox { font-size:13px; opacity:.9; }
+  #userbox a { color:#fff; }
+  main { max-width:760px; margin:32px auto; padding:0 16px; }
+  .card { background:var(--card); border-radius:10px; padding:20px 24px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size:14px; color:var(--muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:.05em; }
+  label { display:block; font-size:13px; margin:10px 0 4px; color:var(--muted); }
+  input { width:100%; padding:9px 12px; border:1px solid #d1d5db; border-radius:7px; font-size:14px; }
+  button { margin-top:14px; background:var(--brand); color:#fff; border:0; padding:10px 22px; border-radius:7px; font-size:14px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; background:#e5e7eb; color:var(--muted); vertical-align:middle; }
+  .badge.succeeded { background:#d1fae5; color:var(--ok); }
+  .badge.running { background:#dbeafe; color:#1d4ed8; }
+  .badge.failed, .badge.cancelled, .badge.rolled_back { background:#fee2e2; color:var(--bad); }
+  #events { list-style:none; max-height:220px; overflow:auto; font-family:Consolas,monospace; font-size:12px; }
+  #events li { padding:3px 0; border-bottom:1px dashed #eef0f3; }
+  #answer { font-family:Consolas,monospace; background:#f8fafc; border:1px solid #e5e7eb; border-radius:7px; padding:12px; margin-top:8px; font-size:13px; white-space:pre-wrap; }
+  #iid { font-size:12px; color:var(--muted); }
+  .err { color:var(--bad); font-size:13px; margin-top:8px; min-height:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Acme 数据工坊</h1>
+  <div id="userbox" hidden><span id="who"></span> · <a href="#" id="logout">退出</a></div>
+</header>
+<main>
+  <div class="card" id="login-card">
+    <h2>员工登录</h2>
+    <label>用户名</label><input id="u" value="demo" autocomplete="username">
+    <label>密码</label><input id="p" type="password" value="demo123" autocomplete="current-password">
+    <button id="btn-login">登录</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card" id="run-card" hidden>
+    <h2>发起计算任务</h2>
+    <label>文本载荷（payload）</label><input id="payload" value="hello-c2">
+    <label>计算基数（base）</label><input id="base" type="number" value="21">
+    <button id="btn-run">提交计算</button>
+    <div class="err" id="err2"></div>
+  </div>
+
+  <div class="card" id="inst-card" hidden>
+    <h2>执行跟踪 <span id="status" class="badge running"></span></h2>
+    <p style="font-size:13px;color:var(--muted)">实例 <code id="iid"></code></p>
+    <ul id="events"></ul>
+    <div id="answer-wrap" hidden>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px">计算结果</p>
+      <div id="answer"></div>
+    </div>
+  </div>
+</main>
+<script>
+const TERMINAL = ["succeeded", "failed", "rolled_back", "cancelled"];
+const $ = (id) => document.getElementById(id);
+const err = (m) => { $("err").textContent = m || ""; $("err2").textContent = m || ""; };
+
+async function api(path, opts) {
+  const resp = await fetch(path, Object.assign({headers: {"Content-Type": "application/json"}}, opts));
+  if (resp.status === 401) { location.reload(); throw new Error("未登录"); }
+  const body = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(body.detail || ("HTTP " + resp.status));
+  return body;
+}
+
+$("btn-login").onclick = async () => {
+  try {
+    const r = await api("/api/login", {method: "POST", body: JSON.stringify({username: $("u").value, password: $("p").value})});
+    $("who").textContent = r.username;
+    $("userbox").hidden = false; $("login-card").hidden = true; $("run-card").hidden = false;
+    err("");
+  } catch (e) { err("登录失败：" + e.message); }
+};
+
+$("logout").onclick = () => location.reload();
+
+$("btn-run").onclick = async () => {
+  $("btn-run").disabled = true; err("");
+  try {
+    const r = await api("/api/run", {method: "POST", body: JSON.stringify({payload: $("payload").value, base: parseFloat($("base").value)})});
+    $("iid").textContent = r.instance_id;
+    $("status").className = "badge running"; $("status").textContent = r.status;
+    $("events").innerHTML = ""; $("answer-wrap").hidden = true;
+    $("run-card").hidden = true; $("inst-card").hidden = false;
+    subscribe(r.instance_id);
+    poll(r.instance_id);
+  } catch (e) { err("提交失败：" + e.message); }
+  $("btn-run").disabled = false;
+};
+
+// SSE 订阅：fetch + ReadableStream 解析（EventSource 不支持任意事件名统一监听）
+async function subscribe(id) {
+  const resp = await fetch("/api/instances/" + id + "/events/stream");
+  if (!resp.ok || !resp.body) return;
+  const reader = resp.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buf += dec.decode(chunk.value, {stream: true});
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const frame = buf.slice(0, i); buf = buf.slice(i + 2);
+      let type = "", data = "{}";
+      for (const line of frame.split("\n")) {
+        if (line.startsWith("event: ")) type = line.slice(7);
+        else if (line.startsWith("data: ")) data = line.slice(6);
+      }
+      const li = document.createElement("li");
+      const ev = JSON.parse(data);
+      li.textContent = "[" + type + "] " + (ev.node_id || "");
+      $("events").appendChild(li);
+      $("events").scrollTop = $("events").scrollHeight;
+    }
+  }
+}
+
+async function poll(id) {
+  while (true) {
+    await new Promise(r => setTimeout(r, 800));
+    let s;
+    try { s = (await api("/api/instances/" + id)).status; }
+    catch (e) { s = "unknown"; }
+    $("status").textContent = s;
+    if (TERMINAL.includes(s)) break;
+  }
+  try {
+    const r = await api("/api/instances/" + id + "/results");
+    const ans = (r.outputs || {}).answer || {};
+    const inner = ans.result || ans;
+    $("status").className = "badge " + r.status;
+    $("answer").textContent = JSON.stringify(inner, null, 2);
+    $("answer-wrap").hidden = false;
+  } catch (e) { $("answer").textContent = "结果获取失败：" + e.message; $("answer-wrap").hidden = false; }
+  $("run-card").hidden = false;
+}
+</script>
+</body>
+</html>
