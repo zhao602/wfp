@@ -96,6 +96,7 @@ Key environment variables (full switch matrix in [docs/config.md](docs/config.md
 Stated explicitly rather than implied:
 
 - The built-in graph state machine is the primary runtime. LangGraph is a **strict subset** adapter (single-source node semantics, `langgraph_runtime_enabled` defaults to off). The 13-case equivalence matrix and the five out-of-subset scenarios are in [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md).
+- Reproduce it yourself: `wfp equivalence --suite` (13 checks, one command) or single-YAML comparison — [docs/equivalence-repro.md](docs/equivalence-repro.md) (c-series C3).
 - Method-level declarations for `resume` / `rollback` / `replay` and other out-of-subset behaviour: [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md).
 - Without PostgreSQL or Redis the platform degrades to `local_file` / in-memory. The `postgres` profile fails loudly instead of degrading silently.
 - `spec_version` governance — the three additive-only commitments of 1.x — is in [docs/spec-versioning.md](docs/spec-versioning.md).
@@ -134,6 +135,7 @@ Design documents are currently written in Chinese; the YAML spec, API reference 
 | [docs/benchmark.md](docs/benchmark.md) | Performance baselines, two-pass methodology, reproduction commands |
 | [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md) | Dual-runtime equivalence matrix and boundaries |
 | [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md) | Capability declarations outside the LangGraph subset |
+| [docs/equivalence-repro.md](docs/equivalence-repro.md) | Reproduce the equivalence yourself: `wfp equivalence` (13-check suite + single-YAML) |
 | [docs/metering-quota-guide.md](docs/metering-quota-guide.md) | Metering and quota loop: per-run accounting, 429 contract, reconciliation |
 | [docs/architecture-review-2026-11.md](docs/architecture-review-2026-11.md) | Architecture review baseline (2026-11) |
 | [docs/differentiation-strategy-2026-11.md](docs/differentiation-strategy-2026-11.md) | Differentiation and competitive positioning |

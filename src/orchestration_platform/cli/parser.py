@@ -1,30 +1,32 @@
 # =============================================================================
 # CLI 参数解析器（cli/parser.py）
 #
-# 职责（arch_review_v2 5.1，CHG-17/22，DC-11）：
-#   argparse 子命令注册 validate / diff / graph / run（零新增依赖，Python 3.10）；
-#   公共 --json 旗标经 parent parser 注入四个子命令（机器读口径）。
+# 职责（arch_review_v2 5.1，CHG-17/22，DC-11；c-series C3 扩展）：
+#   argparse 子命令注册 validate / diff / graph / run / equivalence
+#   （零新增依赖，Python 3.10）；
+#   公共 --json 旗标经 parent parser 注入五个子命令（机器读口径）。
 # =============================================================================
 
 import argparse
 
 from orchestration_platform.cli.commands.diff import run_diff
+from orchestration_platform.cli.commands.equivalence import run_equivalence
 from orchestration_platform.cli.commands.graph import run_graph
 from orchestration_platform.cli.commands.run_local import run_run_local
 from orchestration_platform.cli.commands.validate import run_validate
 
 
 def build_main_parser() -> argparse.ArgumentParser:
-    """构造 wfp 主解析器（四命令注册完整，--help 就绪）。"""
+    """构造 wfp 主解析器（五命令注册完整，--help 就绪）。"""
     parser = argparse.ArgumentParser(
         prog="wfp",
         description=(
             "工作流编排平台 CLI（wfp）：validate 校验 / diff 语义对比 / "
-            "graph Mermaid 图 / run 本地执行"
+            "graph Mermaid 图 / run 本地执行 / equivalence 双运行时等价复现"
         ),
     )
     subparsers = parser.add_subparsers(
-        dest="command", metavar="{validate,diff,graph,run}"
+        dest="command", metavar="{validate,diff,graph,run,equivalence}"
     )
 
     # 公共 --json 旗标（四个子命令统一注入）
@@ -79,5 +81,43 @@ def build_main_parser() -> argparse.ArgumentParser:
         help="启用本地文件检查点持久化（默认关闭）",
     )
     parser_run.set_defaults(handler=run_run_local)
+
+    # equivalence：双运行时等价复现（c-series C3：--suite 13 检查 / 单 YAML 对比）
+    parser_equivalence = subparsers.add_parser(
+        "equivalence",
+        parents=[json_parent],
+        help="双运行时等价复现（--suite 13 检查套件 / 单 YAML 双运行时对比）",
+    )
+    parser_equivalence.add_argument(
+        "target",
+        nargs="?",
+        help="工作流 YAML 文件（单 YAML 对比模式；与 --suite 互斥）",
+    )
+    parser_equivalence.add_argument(
+        "--suite",
+        action="store_true",
+        help="13 检查套件（8 IN 对比 + E4 注入专项 + 4 N/A 边界；需仓库检出 examples/）",
+    )
+    parser_equivalence.add_argument(
+        "--report",
+        help="Markdown 报告落盘路径（默认仅 stdout 摘要）",
+    )
+    parser_equivalence.add_argument(
+        "--inputs",
+        help='单 YAML 模式输入（JSON 字符串或 @file.json，缺省 "{}"）',
+    )
+    parser_equivalence.add_argument(
+        "--stub-output",
+        action="append",
+        metavar="NODE_ID=JSON",
+        help=(
+            "定制 agent/data_source 桩输出（可重复；"
+            "未登记节点用确定性回显桩 {\"echo_stub\": true, ...}）"
+        ),
+    )
+    parser_equivalence.set_defaults(
+        handler=run_equivalence,
+        equivalence_help_parser=parser_equivalence,
+    )
 
     return parser

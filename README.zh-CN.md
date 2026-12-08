@@ -85,6 +85,8 @@ Docker Compose 一键形态（api + postgres）见 [docs/deploy.md](docs/deploy.
 - 内置图状态机引擎为主运行时；LangGraph 为**严格子集**适配（单源 node 语义，
   `langgraph_runtime_enabled` 开关默认关闭）——13 例等价矩阵与子集外五类场景
   见 [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md)。
+- 双运行时等价可一键复现：`wfp equivalence --suite`（13 检查套件）或单 YAML
+  对比，见 [docs/equivalence-repro.md](docs/equivalence-repro.md)（c-series C3）。
 - resume/rollback/replay 等子集外方法级声明见
   [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md)（B8e，A5）。
 - PostgreSQL / Redis 未配置时降级 local_file / 内存实现；postgres profile 依赖
@@ -126,6 +128,7 @@ npx tsc --noEmit   # 类型检查（13 历史基线已于 2026-11-25 清零，�
 | [docs/testing.md](docs/testing.md) | 测试运行说明 |
 | [docs/langgraph-equivalence-matrix.md](docs/langgraph-equivalence-matrix.md) | 双运行时等价矩阵与边界（内置引擎 × LangGraph） |
 | [docs/dual-runtime-boundaries.md](docs/dual-runtime-boundaries.md) | 双运行时边界与能力声明（子集外方法级声明 / SSO 验签落地核对） |
+| [docs/equivalence-repro.md](docs/equivalence-repro.md) | 双运行时等价复现（`wfp equivalence` 13 检查套件 / 单 YAML 对比 / 报告与边界声明） |
 | [docs/metering-quota-guide.md](docs/metering-quota-guide.md) | 计量配额闭环（执行级记账 / 429 超配额契约 / 用量对账） |
 | [docs/architecture-review-2026-11.md](docs/architecture-review-2026-11.md) | 架构评审基线（2026-11） |
 | [docs/differentiation-strategy-2026-11.md](docs/differentiation-strategy-2026-11.md) | 差异化定位与竞争策略 |

@@ -68,6 +68,7 @@
 ## 3. 结论与边界声明
 
 - **内部验证完成**：矩阵 13/13 通过（B7 时点实测 langgraph 1.0.10；B8e 复核 langgraph 1.2.12 亦 13/13，2026-11-23；兼容区间 `langgraph>=0.2`，不使用 0.2 外高级 API——checkpointer / 子图零触碰）；随全量回归零失败。
+- **外部复现**：本矩阵可经 `wfp equivalence --suite` 一键复现（13 检查同口径：8 IN 对比 + E4 注入专项 + 4 N/A 边界；单 YAML 对比与三态报告形态见 [docs/equivalence-repro.md](equivalence-repro.md)，c-series C3）。
 - **失败态等价口径**：等价性含「同码失败」——`reflection_iteration` 的循环终止表达式引用 `critique_result.pass`，`pass` 为 Python 关键字，受限求值器下分支求值必抛、终止条件永不可满足，双引擎均走满 `max_iterations=5` 后同抛 `WF_LOOP_NOT_CONVERGED`（受限求值器下的真实确定性行为，非测试装置产物）。
 - **外部采用属用户环境目标**：本矩阵为内部验证结论；在用户环境（不同 langgraph 版本、拓扑组合、外部依赖）下的采用属用户目标，不在本证明承诺范围内。
 - **生产链路**：`start_instance` 零改；开关三态（`False` 零变化 / `True` + 依赖在位可构造第二运行时 / `True` + 依赖缺失降级内置引擎并告警，INV-B4-03）。

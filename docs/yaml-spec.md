@@ -226,9 +226,10 @@ wfp validate examples/sequential_pipeline/sequential_pipeline.yaml
 wfp graph examples/conditional_loop_pipeline/conditional_loop_pipeline.yaml   # Mermaid flowchart TD
 wfp diff base.yaml head.yaml                          # 语义对比（拓扑/参数/布局）
 wfp run --local examples/sequential_pipeline/sequential_pipeline.yaml         # 本地单进程执行
+wfp equivalence --suite                               # 13 检查双运行时等价套件（c-series C3）
 ```
 
-四命令公共支持 `--json` 机器读输出。exit code 约定（单一权威 `cli/output.py`）：
+五命令公共支持 `--json` 机器读输出。exit code 约定（单一权威 `cli/output.py`）：
 
 | 命令 | 0 | 1 | 2 |
 | --- | --- | --- | --- |
@@ -236,6 +237,7 @@ wfp run --local examples/sequential_pipeline/sequential_pipeline.yaml         # 
 | `diff` | 对比完成（有变更也是 0） | 编译/校验失败 | 双侧任一解析失败 |
 | `graph` | 成功输出 | — | 失败（加载或编译） |
 | `run --local` | 执行成功 | 校验/执行失败（含执行器禁用快速失败） | 解析失败 |
+| `equivalence` | 等价/套件全过（含边界例按声明处置） | 非等价 / 校验失败 / langgraph 不可用 | 加载异常（文件缺失/解析失败/`--inputs`·`--stub-output` JSON 非法/范例根未定位） |
 
 `validate` 文本汇总行格式：「共 N 个文件 —— X 通过 / Y 失败 / Z 跳过 / W 加载异常」；范例库伴随 Agent 清单（顶层 `agents` 键且无 `spec_version`）识别为 SKIP，不计失败。
 

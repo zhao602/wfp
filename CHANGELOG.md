@@ -28,6 +28,31 @@
 - 3 分钟演示视频（c-series C2 交付物）待录，分镜脚本见
   `examples/host-demo/README.md`。
 
+### C3 等价性复现包（c-series）
+
+- **`wfp equivalence` 第 5 命令**（`cli/commands/equivalence.py` +
+  `cli/parser.py` 注册）：一条命令起双运行时，跑同一份 YAML，输出等价报告——
+  把「契约可移植」从内部 13 例测试变成任何人 clone 后 30 秒可复现的物证。
+- **套件模式** `wfp equivalence --suite`：13 检查（8 IN 对比 + E4 注入专项 +
+  4 N/A 边界分类）——13 例数据与确定性装置从矩阵测试抽取为包资产
+  `engine/equivalence/`（cases / runner / report，测试与 CLI 单源消费；
+  矩阵测试改薄断言层，生成器三锚点 + E4 源码两行正则锚保留零漂移）。
+- **单 YAML 模式** `wfp equivalence <yaml>`：桩化双运行时对比（真实执行器 +
+  agent/data_source 确定性回显桩，`--stub-output` 逐节点定制，离线可跑、
+  双引擎同桩同径）；子集外定义经第二运行时子集预检分类 `OUT_OF_SUBSET`，
+  报告标注对应排除项，exit 0（边界按声明处置，非失败）。
+- **三态报告与边界渲染契约**：markdown（`--report` 落盘）/ stdout 文本摘要 /
+  `--json` 机器读载荷三渲染**必含**边界声明（三类子集拓扑 / 五项排除①-⑤ /
+  防误读句 / 环境信息）——渲染契约由 `tests/unit/test_equivalence_report.py`
+  守护，静默丢弃边界段即红；langgraph 不可用时如实 exit 1，不伪造等价结论
+  （DC-B4-03）。
+- **测试**：`tests/unit/test_cli_equivalence.py`（19 项：五命令骨架 / 单 YAML
+  三态 / 套件端到端 / exit code 0-1-2 全路径）+
+  `tests/unit/test_equivalence_report.py`（12 项契约）；实测 `--suite`
+  13 检查通过（等价 9｜出界-硬 3｜出界-软 1），全量回归
+  4009 collected 零失败。复现文档 `docs/equivalence-repro.md`，七处文档回填
+  （README×2 / yaml-spec / 等价矩阵 / 边界声明 / 本文件 / C 系列路线）。
+
 ## [0.3.1] - 2026-12-06
 
 ### M4 引擎解耦（B10/A1）
