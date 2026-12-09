@@ -1,0 +1,15 @@
+{
+  "name": "wfp-sdk-ts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal TypeScript client for the workflow orchestration platform (submit / trigger / subscribe; mirrors docs/sdk-contract.md)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

@@ -7,7 +7,9 @@
 #   B. 解析器——注册表优先 / 回退事件仓储 / 均未命中 404（与注册表同文案）；
 #   C. 快照推导——事件流 → GET /instances/{id} 形态快照（状态/起止时间/
 #      definition_id；不依赖 payload 的 event_type 推导）；
-#   D. 路由接线——get_instance / event_generator / stream 预检读穿透分支。
+#   D. 路由接线——get_instance / event_generator / stream 预检读穿透分支；
+#   E. C6 T2 竞态回归——is_terminal/read_events 两读竞态：STREAM_END 不得
+#      先于已持久化终端事件；快照瞬时不完整（撕裂读短表）不提前收尾。
 # 执行命令：PYTHONPATH=src python -m pytest tests/unit/test_instance_read_through.py -q
 # =============================================================================
 
@@ -386,3 +388,92 @@ class TestRouterReadThrough:
         with pytest.raises(HTTPException) as exc_info:
             await inst_router.stream_instance_events("inst-rt-unknown")
         assert exc_info.value.status_code == 404
+
+
+# =============================================================================
+# E. C6 T2 竞态回归：STREAM_END 不得先于已持久化终端事件（2026-12-09）
+# =============================================================================
+
+class _ScriptedEventRepository:
+    """脚本化事件仓储：list_for_instance 按调用序返回预设快照（末项钳位）。
+
+    复现 read_events 与 is_terminal 两次独立读之间的持久化竞态——
+    is_terminal 的独立读可见终态时，read_events 快照可能尚缺终端事件，
+    或瞬时不完整（并发写撕裂读返回短表）。
+    """
+
+    def __init__(self, snapshots):
+        self._snapshots = [list(snapshot) for snapshot in snapshots]
+        self.calls = 0
+
+    async def list_for_instance(self, instance_id, include_voided=True):
+        index = min(self.calls, len(self._snapshots) - 1)
+        self.calls += 1
+        return list(self._snapshots[index])
+
+
+def _race_base_events(instance_id):
+    """竞态载荷：10 条非终态事件（1 started + 9 node）。"""
+    events = [_evt(instance_id, EventType.INSTANCE_STARTED, sequence=1)]
+    for sequence in range(2, 11):
+        events.append(
+            _evt(
+                instance_id,
+                EventType.NODE_SUCCEEDED,
+                sequence=sequence,
+                node_id="display_result",
+            )
+        )
+    return events
+
+
+class TestEventGeneratorRace:
+
+    async def test_stream_end_not_before_terminal_event(
+        self, router_registry, reset_repo_state, monkeypatch
+    ):
+        """修复回归：is_terminal 先见终态而快照缺终端事件——重读补发后再收尾。
+
+        修复前：STREAM_END 先于 INSTANCE_COMPLETED 发出（T2 C2 截断——
+        双订阅者其一收 10/11 事件、缺终端事件、前缀一致）；修复后第 11 帧
+        （终端事件）先于收尾帧。
+        """
+        instance_id = "inst-rt-race"
+        ten = _race_base_events(instance_id)
+        eleven = ten + [
+            _evt(instance_id, EventType.INSTANCE_COMPLETED, sequence=11)
+        ]
+        repo = _ScriptedEventRepository([ten, eleven, eleven])
+        monkeypatch.setattr(
+            read_through, "_event_repository_instance", repo
+        )
+        chunks: list = []
+        async for chunk in inst_router.event_generator(instance_id):
+            chunks.append(chunk)
+        assert len(chunks) == 12, "11 事件帧 + STREAM_END 收尾帧"
+        assert "INSTANCE_COMPLETED" in chunks[10], "终端事件帧不得缺发"
+        assert "STREAM_END" in chunks[11], "收尾帧最后"
+
+    async def test_stream_end_waits_when_snapshot_incomplete(
+        self, router_registry, reset_repo_state, monkeypatch
+    ):
+        """修复回归：终态可见但重读快照瞬时不完整（撕裂读短表）——不提前收尾。
+
+        重读返回空表（len < 已发数）时跳过收尾睡一拍；下一拍快照追平后
+        补发终端事件再收尾。
+        """
+        instance_id = "inst-rt-torn"
+        ten = _race_base_events(instance_id)
+        eleven = ten + [
+            _evt(instance_id, EventType.INSTANCE_COMPLETED, sequence=11)
+        ]
+        repo = _ScriptedEventRepository([ten, eleven, [], eleven, eleven])
+        monkeypatch.setattr(
+            read_through, "_event_repository_instance", repo
+        )
+        chunks: list = []
+        async for chunk in inst_router.event_generator(instance_id):
+            chunks.append(chunk)
+        assert len(chunks) == 12, "撕裂读不提前收尾，11 事件帧 + 收尾帧"
+        assert "INSTANCE_COMPLETED" in chunks[10]
+        assert "STREAM_END" in chunks[11]

@@ -39,6 +39,10 @@ with WorkflowClient("http://127.0.0.1:8310") as client:
 冻结契约见 [docs/sdk-contract.md](docs/sdk-contract.md)。免 LLM 端到端演示：
 `sdk/demo/demo.py`。
 
+TS 嵌入方：最小 3 方法 TypeScript 客户端（`sdk-ts/`——提交/触发/订阅，
+镜像同一冻结契约；npm 发布延后），见 [docs/sdk-ts.md](docs/sdk-ts.md)
+（含多副本订阅一致性实测，c-series C6）。
+
 ## 项目定位
 
 以 **YAML 声明式工作流契约为核心**（YAML 即接口：可校验、可 diff、可迁移），配合 **React Flow 可视化画布**双向编辑，覆盖「编排—执行—治理—生态」四层能力面。单机零外部依赖可跑通全链路（local_file 存储 + SQLite 级部署复杂度），面向私有化场景交付。
@@ -120,6 +124,7 @@ npx tsc --noEmit   # 类型检查（13 历史基线已于 2026-11-25 清零，�
 | [docs/yaml-spec.md](docs/yaml-spec.md) | 工作流定义 YAML 规范（声明式契约） |
 | [docs/spec-versioning.md](docs/spec-versioning.md) | 规范版本治理（HC-02 兼容承诺 / 1.x 只增不删） |
 | [docs/sdk-contract.md](docs/sdk-contract.md) | 嵌入 SDK 契约（冻结） |
+| [docs/sdk-ts.md](docs/sdk-ts.md) | TS 嵌入 SDK（快速上手 / 契约镜像 / e2e 冒烟 / 多副本一致性实测） |
 | [docs/config.md](docs/config.md) | 配置开关矩阵与环境变量映射 |
 | [docs/api-reference.md](docs/api-reference.md) | API 端点清单（路径前缀 / 认证要求 / 错误码口径） |
 | [docs/deploy.md](docs/deploy.md) | 部署指南（源码 / Docker Compose） |

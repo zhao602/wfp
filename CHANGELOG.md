@@ -71,6 +71,45 @@
 - 零代码改动：基准脚本（B8c 入仓）原样复用，`src/`、`sdk/`、`tests/`、
   `web/`、`scripts/perf/` 零触碰；原始 JSON 证据批内留档（gitignored）。
 
+### C6 嵌入面补齐（c-series）
+
+- **`wfp-sdk-ts` 0.1.0**（`sdk-ts/` 仓库内自含包；npm 发布延后——
+  2026-12-08 用户裁决①，无 dist 构建产物，消费方直接引 `src/`）：
+  最小 TS 客户端，严格 3 方法面（裁决②）——`submitDefinition` /
+  `startInstance` / `streamEvents`（AsyncGenerator），逐条镜像冻结契约
+  `docs/sdk-contract.md` 与 Python `sdk/wfp_sdk/`：wire snake_case
+  透传零映射层、W1-W3 错误三形态同构解析、vendored 错误码子集 /
+  STREAM_END / 终态集合、SSE 走 fetch + ReadableStream 手解帧而非
+  EventSource（后者不可带 Authorization 头，SSE 订阅请求须同带
+  token）；零运行时依赖（Node ≥18 / 现代浏览器宿主 fetch）；
+  `npm run typecheck` exit 0 + vitest **50/50**（sse 11 / errors 14 /
+  client 25）。
+- **多副本订阅一致性 harness**（`scripts/verify_multi_replica.py`；
+  worker 模式拓扑——2026-12-09 用户裁决③：2 API 副本 + 1 worker 共享
+  local_file 存储根与执行队列；in_process 跨副本订阅经源码实证不成立
+  ——执行事件仅驻执行进程内存注册表，非代码缺陷）：C1 跨副本订阅双向 /
+  C2 双订阅者 event_id 逐位一致 / C3 逐流唯一 + 时间戳非降序；`--smoke`
+  模式驱动 `sdk-ts/e2e/smoke.mjs`（tsc 即时编译加载，仓库内零构建
+  产物）对两副本各跑一次。实跑 **3 连跑全 PASS**：C1 双向各 11 事件
+  全序列（首 `INSTANCE_QUEUED`、末 `INSTANCE_COMPLETED`、订阅 404
+  重试 0）、C2 双流 event_id 逐位一致、C3 4 流全绿；**SMOKE OK ×2**
+  （各 11 事件全序列）——JSON 证据三件套 `results/multi_replica{,_smoke}.json`。
+- **批内缺陷修复（用户裁决「批内最小修复」，2026-12-09）**：harness
+  首轮实跑暴露 `event_generator` is_terminal/read_events 两次独立仓储
+  读竞态——`STREAM_END` 先于已持久化终端事件发出（双订阅者其一 10/11
+  截断、前缀逐位一致、干净收尾）；最小修复 = 终态可见后重读补发 +
+  快照追平已发数才收尾（撕裂读护栏），回归测试 ×2
+  （`tests/unit/test_instance_read_through.py` §E，修复前必红）。
+- **文档与回填**：`docs/sdk-ts.md` 五节（快速开始 / 契约镜像声明 /
+  错误处理 / e2e 复现 / 多副本一致性实测——数字与 results JSON 逐位
+  一致）；CHANGELOG 本节 + roadmap-c-series C6 行 ✅ + README×2。
+- **门禁（本批实测，src 改动后复跑）**：全量 pytest **4011 passed
+  exit 0**（4009 + 2 新回归；PS 5.1 吞尾行，计数由 run_local_ci
+  collect 钉住）；契约 129 路径/SDK 8/web 23·23/apiTypes 25·31 零漂移；
+  生成器零变化；run_local_ci ALL PASS exit 0；sdk-ts typecheck +
+  vitest 50/50；`web/`、Python `wfp_sdk`、契约金档零触碰（web
+  vitest/tsc 跳过注记）。
+
 ## [0.3.1] - 2026-12-06
 
 ### M4 引擎解耦（B10/A1）

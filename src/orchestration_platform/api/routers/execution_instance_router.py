@@ -139,9 +139,19 @@ async def event_generator(instance_id: str):
             event = events[index]
             yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
             index += 1
-        if await reader.is_terminal(instance_id) and index >= len(events):
-            yield f"data: {json.dumps({'event_type': 'STREAM_END', 'instance_id': instance_id}, ensure_ascii=False)}\n\n"
-            break
+        if await reader.is_terminal(instance_id):
+            # C6 T2 竞态修复（2026-12-09）：is_terminal 与 read_events 为两次
+            # 独立读——终态可见可能先于本轮快照（漏发终端事件即收尾），快照亦
+            # 可能瞬时不完整（并发写撕裂读返回短表）。重读补发至快照追平已发
+            # 数后才收尾；未追平（len(events) < index）睡一拍再轮询。
+            events = await reader.read_events(instance_id)
+            while index < len(events):
+                event = events[index]
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+                index += 1
+            if len(events) >= index:
+                yield f"data: {json.dumps({'event_type': 'STREAM_END', 'instance_id': instance_id}, ensure_ascii=False)}\n\n"
+                break
         await asyncio.sleep(0.1)
 
 

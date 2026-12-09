@@ -20,7 +20,7 @@ wfp takes the other position. One YAML document describes both sides — `data_s
 | **The definition outlives the product** | `wfp validate / diff / graph / run` as a CLI, with semantic diff wired into CI. `spec_version` 1.x follows a [published compatibility promise](docs/spec-versioning.md) (additive only). |
 | **Data and agents share one DAG** | 14 node types, 21 data-transform operators (structure / cleaning / compute / escape hatch), 10+ source connectors, plus `agent`, `supervisor`, `llm` and `dynamic_injector` as first-class nodes. |
 | **Execution is resumable, not just retryable** | Single-cursor deterministic scheduler with parallel fan-out regions (`wait_all / wait_any / n_of_m`), per-branch checkpoints, resume after failure, rollback and replay. |
-| **Embeddable by design** | Python SDK, tenant-scoped row-level security, quota metering, SSE/Webhook event egress, white-label build. Apache-2.0, so embedding it in a commercial multi-tenant product is permitted. |
+| **Embeddable by design** | Python SDK plus a minimal TypeScript client, tenant-scoped row-level security, quota metering, SSE/Webhook event egress, white-label build. Apache-2.0, so embedding it in a commercial multi-tenant product is permitted. |
 | **Runs on one machine** | `local_file` storage plus a single process is a complete deployment. PostgreSQL / Redis are optional upgrades, not prerequisites. |
 
 ## Embed SDK
@@ -53,6 +53,8 @@ with WorkflowClient("http://127.0.0.1:8310") as client:
 ```
 
 The 9-method surface (plus `close`), the isomorphic error family and the tenant auth contract are in [sdk/README.md](sdk/README.md); the frozen contract is [docs/sdk-contract.md](docs/sdk-contract.md). A no-LLM end-to-end demo lives at `sdk/demo/demo.py`.
+
+For TypeScript hosts: a minimal 3-method client (`sdk-ts/` — submit / trigger / subscribe, mirroring the same frozen contract; npm publication deferred) is documented in [docs/sdk-ts.md](docs/sdk-ts.md), together with the multi-replica subscription consistency verification (c-series C6).
 
 ## Capability layers
 
@@ -129,6 +131,7 @@ Design documents are currently written in Chinese; the YAML spec, API reference 
 | [docs/yaml-spec.md](docs/yaml-spec.md) | Workflow definition spec (the declarative contract) |
 | [docs/spec-versioning.md](docs/spec-versioning.md) | Version governance: 1.x additive-only commitments |
 | [docs/sdk-contract.md](docs/sdk-contract.md) | Embed SDK contract (frozen) |
+| [docs/sdk-ts.md](docs/sdk-ts.md) | TypeScript embed SDK: quick start, contract mirror, e2e smoke, multi-replica verification (C6) |
 | [docs/api-reference.md](docs/api-reference.md) | Endpoint inventory: prefixes, auth requirements, error codes |
 | [docs/config.md](docs/config.md) | Configuration switch matrix and env-var mapping |
 | [docs/deploy.md](docs/deploy.md) | Deployment guide (source / Docker Compose) |

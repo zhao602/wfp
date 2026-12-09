@@ -57,7 +57,7 @@ P1 不写一行业务代码，只做发行、演示、复现包。这是本文�
 | **C3** 等价性复现包 | ✅ 落地（2026-12-08）：`wfp equivalence` 第 5 命令（`--suite` 13 检查 / 单 YAML 对比 + 三态报告 + 边界渲染契约），复现文档 `docs/equivalence-repro.md`；实测 `--suite` 通过（等价 9｜出界-硬 3｜出界-软 1），全量 4009 collected 零失败 | 3 | 「契约可移植」是对 Dify 唯一不可复制的差异，但只有内部 13 例 | 把最强论点变成可复现物证 | 子集外五类场景易被误读为「不支持」→ 报告须显式列边界 |
 | **C4** 外部接入 | 把 `wfp-check` 推进 2 个外部仓库（含自己的其他项目） | 3 | awesome list 明确要求「used by someone other than the author」 | 北极星从 0 变 1 | 外部仓库不一定接受新增 CI 步骤 |
 | **C5** 基准报告 | ✅ 落地（2026-12-08）：四基准 HEAD `638d137` 重测（conda `bd_agent` / Python 3.12.0，与 B8c/B12 同环境；pipeline_100k 内存 140.8MB 守住 B12 ≤150 门；parallel_8 单轮尖峰复测界定），`docs/benchmark.md` 对外化重构（结果/环境声明/两遍法/复现命令/历史对照），零代码改动 | 4 | 无基线则所有性能主张不可信；`docs/benchmark.md` 已有方法但缺对外一页 | 尽调时不被「你们快多少」问倒 | 数据取自本机，需标注硬件 |
-| **C6** 嵌入面补齐 | 最小 TS 客户端（提交/触发/订阅）；多副本订阅与事件一致性验证 | 12 | 嵌入方前端多为 TS；多副本是白标交付的隐含要求 | 从「Python 能嵌」到「产品能嵌」 | 12 人日偏紧，可先只做提交+订阅 |
+| **C6** 嵌入面补齐 | ✅ 落地（2026-12-09）：`wfp-sdk-ts` 0.1.0（`sdk-ts/` 仓库内包，npm 发布延后；严格 3 方法面 submit/trigger/stream 镜像冻结契约与 Python `wfp_sdk`；typecheck + vitest 50/50）+ 多副本订阅一致性 harness（`scripts/verify_multi_replica.py`，worker 模式 2 API + 1 worker：C1 跨副本双向 / C2 双订阅者 event_id 逐位一致 / C3 唯一非降序，3 连跑全 PASS；`--smoke` SMOKE OK ×2）+ `docs/sdk-ts.md` 五节；批内修复 `event_generator` 两读竞态（回归测试 ×2，全量 pytest 4011） | 12 | 嵌入方前端多为 TS；多副本是白标交付的隐含要求 | 从「Python 能嵌」到「产品能嵌」 | 12 人日偏紧，可先只做提交+订阅 |
 
 **C 系列出口判据**：`pip install wfp-sdk` 可用、`docker compose up` 出一条可跑通的 demo、2 个外部仓库 CI 里有 `wfp validate`、一份带硬件信息的基准页。四条全绿才进 P2。
 
