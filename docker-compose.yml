@@ -58,7 +58,7 @@ services:
         PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
     # B15：显式镜像名——compose build 产出稳定 tag；离线流（S5 install-offline.sh
     # 的 docker load + up --no-build）依赖此名解析，不回退构建。
-    image: orchestration-platform:0.3.1
+    image: orchestration-platform:0.4.0
     restart: unless-stopped
     # B15 运行时加固：只读根文件系统 + /tmp tmpfs（写入面仅 named volume）
     read_only: true
@@ -108,7 +108,7 @@ services:
       args:
         # B15：与 api 同口径（pip 镜像源注入，默认官方源不变）
         PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
-    image: orchestration-platform:0.3.1
+    image: orchestration-platform:0.4.0
     restart: unless-stopped
     # B15 运行时加固：与 api 同口径（只读根 + /tmp tmpfs）
     read_only: true
