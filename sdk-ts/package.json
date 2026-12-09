@@ -1,12 +1,44 @@
 {
   "name": "wfp-sdk-ts",
   "version": "0.1.0",
-  "private": true,
   "description": "Minimal TypeScript client for the workflow orchestration platform (submit / trigger / subscribe; mirrors docs/sdk-contract.md)",
   "type": "module",
+  "license": "Apache-2.0",
+  "author": "zhao602",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhao602/wfp.git",
+    "directory": "sdk-ts"
+  },
+  "bugs": "https://github.com/zhao602/wfp/issues",
+  "homepage": "https://github.com/zhao602/wfp/tree/main/sdk-ts#readme",
+  "keywords": [
+    "workflow",
+    "orchestration",
+    "sdk",
+    "typescript",
+    "sse"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

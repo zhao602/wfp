@@ -9,13 +9,13 @@
 //      CLIENT_TIMEOUT/WfpTimeoutError 不在 TS 面内（C6 用户裁决）。
 // =============================================================================
 
-export { WorkflowClient } from "./client";
+export { WorkflowClient } from "./client.js";
 export type {
   FetchLike,
   StartInstanceOptions,
   StreamEventsOptions,
   WorkflowClientOptions,
-} from "./client";
+} from "./client.js";
 
 export {
   AUTH_DENIED,
@@ -40,11 +40,11 @@ export {
   WfpTransportError,
   WfpValidationError,
   errorFromResponse,
-} from "./errors";
-export type { WfpDetails } from "./errors";
+} from "./errors.js";
+export type { WfpDetails } from "./errors.js";
 
-export { STREAM_END, parseSseLine } from "./sse";
-export type { SseFrame } from "./sse";
+export { STREAM_END, parseSseLine } from "./sse.js";
+export type { SseFrame } from "./sse.js";
 
 export type {
   DefinitionSubmission,
@@ -52,4 +52,4 @@ export type {
   InstanceInfo,
   SourceLocation,
   ValidationIssue,
-} from "./models";
+} from "./models.js";

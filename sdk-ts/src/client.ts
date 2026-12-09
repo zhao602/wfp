@@ -20,13 +20,13 @@ import {
   WfpError,
   WfpTransportError,
   errorFromResponse,
-} from "./errors";
+} from "./errors.js";
 import type {
   DefinitionSubmission,
   ExecutionEvent,
   InstanceInfo,
-} from "./models";
-import { parseSseLine } from "./sse";
+} from "./models.js";
+import { parseSseLine } from "./sse.js";
 
 const API_PREFIX = "/api/v1";
 const DEFAULT_TIMEOUT_MS = 30_000;
