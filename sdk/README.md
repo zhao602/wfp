@@ -1,6 +1,6 @@
 # wfp-sdk —— 工作流编排平台嵌入 SDK（Python）
 
-> 版本 0.3.1｜契约：[`docs/sdk-contract.md`](../docs/sdk-contract.md)（冻结）
+> 版本 0.4.0｜契约：[`docs/sdk-contract.md`](../docs/sdk-contract.md)（冻结）
 > 同步客户端，仅依赖 `httpx>=0.24`，零平台内部依赖（隔离 venv 可独立安装）。
 > 许可：Apache-2.0（随包分发）。
 
@@ -12,7 +12,7 @@ pip install wfp-sdk
 
 # 方式二：从仓库 sdk/ 目录构建 wheel 并安装
 python -m build --wheel --outdir dist
-python -m pip install dist/wfp_sdk-0.3.1-py3-none-any.whl
+python -m pip install dist/wfp_sdk-0.4.0-py3-none-any.whl
 ```
 
 ## 30 行端到端
@@ -86,6 +86,7 @@ with WorkflowClient("http://127.0.0.1:8310") as client:
 | 0.2.0 | `/api/v1`（冻结） | 1.0 / 1.1 | 与平台 v0.2.0 同步发布；平台 usage 汇总等 B7 新增端点尚未纳入 SDK 方法面（后续 MINOR） |
 | 0.3.0 | `/api/v1`（冻结） | 1.0 / 1.1 | 与平台 v0.3.0 同步；上架 PyPI（2026-11-24）；实例级取消（M3）对齐 409 冲突口径 |
 | **0.3.1** | `/api/v1`（冻结） | 1.0 / 1.1 | 元数据修正：Homepage/Repository 更新为仓库新址、README 版本头同步与兼容矩阵补行（2026-11-29） |
+| **0.4.0** | `/api/v1`（冻结） | 1.0 / 1.1 | 与平台 v0.4.0 同步；修复 0.3.1 包内元数据残留（`__version__` 漏同步、作者旧署名） |
 
 - 平台侧 `spec_version` 新增（如未来 1.2）对 SDK 透传无感：定义文本原样提交，
   校验结果由平台返回——SDK 不内置版本枚举。

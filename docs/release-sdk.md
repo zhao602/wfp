@@ -117,3 +117,32 @@ python sdk\demo\demo.py --base-url http://127.0.0.1:8310   # DEMO PASS
   （`29a459b`）+ `v0.3.1` tag + GitHub Release（正文引 CHANGELOG 段）+ Docker
   `orchestration-platform:0.3.1`（`e3556b576569`，238MB；容器内 `__version__`
   =0.3.1 冒烟实测）——C1 发行物闭环全项落地（`docs/roadmap-c-series-2026-11.md`）。
+
+### 0.4.0（2026-12-09 构建并上传）
+
+- 动机：随平台 v0.4.0 版本对齐（`f0fdcc1` 三处同步升位）+ 修复 0.3.1 包内两处
+  元数据残留（①`wfp_sdk.__version__` 报 0.3.0；②作者旧署名
+  `wfp-orchestration contributors`）。
+- 构建：`python -m build --no-isolation --outdir dist .`——sdist 13230B +
+  wheel 13814B；`twine check` 双 PASSED；wheel METADATA 核验 `Version: 0.4.0` +
+  Author=`wfp contributors` + Project-URL 新址；包内 README 版本头 0.4.0 +
+  兼容矩阵补行（0.3.0 瑕疵②教训前置规避）。
+- 上传（2026-12-09，`__token__` 口径，凭据不留存本机）：两次环境故障实录——
+  ①Windows GBK 控制台 × twine rich 进度条 `•`（U+2022）渲染崩溃
+  （`UnicodeEncodeError`，上传 0% 中断）→ `PYTHONUTF8=1` + `--non-interactive`
+  规避；②IE 层代理 `127.0.0.1:10808` 后端无服务——Python requests（twine）与
+  WinInet 全挂死，curl/git/npm 直连不受影响 → `NO_PROXY=*` 强制直连。
+  修正后上传成功（此前两次失败尝试经 JSON 探测确认零落盘）。
+- PyPI JSON 复核（2026-12-09）：产物 sha256 与本地构建逐字节一致（wheel
+  `91f6a86ed156bfe3cf3001ff1e7a128300c543b1d9ed859736bda15bf03d9075` /
+  sdist `6fcefe767413b319e31f845d2419e339e9dcd967958b0c5d516dca9ca225bc04`）；
+  `info.author`=`wfp contributors`（残留②销项）。
+- 发布后验证（2026-12-09）：干净 venv `pip install wfp-sdk==0.4.0`
+  （`--index-url https://pypi.org/simple` 显式官方源——本机 pip 全局清华镜像
+  同步滞后，首次失败教训入档）——安装成功；`wfp_sdk.__version__`=0.4.0
+  （残留①销项）；9 方法面 + `close` 全在位；httpx 0.29.0 解析正常。
+- Docker 0.4.0（2026-12-09 同批收口）：`orchestration-platform:0.4.0`
+  （`sha256:51715e2bc12a…`，238170705B/238MB；aliyun pip 源构建，口径同 B15）
+  ——容器内 `__version__`=0.4.0 冒烟 + 加码真实起服 `/healthz` 200
+  （`{"status":"ok"}`）；**仅本地镜像**未推 registry（全仓无 docker push
+  先例，用户裁决维持 0.3.1 口径），compose 镜像 tag 已随 `f0fdcc1` 升位。

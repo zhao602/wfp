@@ -65,8 +65,8 @@ git push origin v0.2.0         # tag 一并推送
 - LICENSE 版权主体当前为占位 `wfp contributors`（2026-12-02 随仓库更名网页端
   修订，`df7a88a`）——法人主体确定后，一次文本替换（`LICENSE` 附录版权行 +
   各源文件如需头部声明时统一追加）。
-- 已发布 `wfp-sdk` 0.3.1 包内两处元数据残留（PyPI 不可改写，随下一次 SDK 发版
-  修复）：①`wfp_sdk.__version__` 报 0.3.0（构建时 `_version.py` 漏同步）；
-  ②作者字段旧署名 `wfp-orchestration contributors`。源均已对齐（2026-12-06：
-  `sdk/wfp_sdk/_version.py`=0.3.1、`sdk/pyproject.toml` 作者=`wfp contributors`）。
+- 已发布 `wfp-sdk` 0.3.1 包内两处元数据残留——**已由 0.4.0 上架销项（2026-12-09，
+  `docs/release-sdk.md` §7）**：①干净 venv 实测 `wfp_sdk.__version__`=0.4.0；
+  ②PyPI `info.author`=`wfp contributors`。（源侧对齐 2026-12-06：
+  `sdk/wfp_sdk/_version.py`、`sdk/pyproject.toml` 作者字段。）
 - `ci.yml` 内「15 个 YAML」注释为历史口径（现为 16），随下次触碰 CI 文件时顺带修正。

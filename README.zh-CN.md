@@ -17,7 +17,7 @@ pip install wfp-sdk
 # 或从源码构建安装
 cd sdk
 python -m build --wheel --outdir dist
-python -m pip install dist/wfp_sdk-0.3.1-py3-none-any.whl
+python -m pip install dist/wfp_sdk-0.4.0-py3-none-any.whl
 ```
 
 ```python

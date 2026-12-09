@@ -110,6 +110,20 @@
   vitest 50/50；`web/`、Python `wfp_sdk`、契约金档零触碰（web
   vitest/tsc 跳过注记）。
 
+### 发布记录（v0.4.0 收口后补记，2026-12-09）
+
+- **`wfp-sdk` 0.4.0 上架 PyPI**（tag 附注延后项①完成；实况
+  `docs/release-sdk.md` §7）：sdist 13230B + wheel 13814B，`twine check`
+  双 PASSED；PyPI JSON sha256 与本地逐字节一致；干净 venv 实测
+  `__version__`=0.4.0、9 方法面 + `close` 全在位——0.3.1 两处包内残留销项
+  （`__version__` 漏同步 / 作者旧署名）。
+- **Docker `orchestration-platform:0.4.0` 本地落地**（延后项②完成，0.3.1
+  同口径：本地镜像 + 容器冒烟，不推 registry——全仓无 docker push 先例）：
+  `sha256:51715e2bc12a…`（238170705B/238MB）；容器内 `__version__`=0.4.0 +
+  加码真实起服 `/healthz` 200 冒烟；compose 镜像 tag 已随 `f0fdcc1` 升位。
+- `wfp-sdk-ts` 0.1.0 npm 发布仍延后（用户裁决 2026-12-09；发布就绪——prep
+  提交 `754e0b4`：dist 构建 + 发布字段 + README/LICENSE）。
+
 ## [0.3.1] - 2026-12-06
 
 ### M4 引擎解耦（B10/A1）

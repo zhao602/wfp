@@ -2,7 +2,7 @@
 
 > `wfp-sdk-ts` 0.1.0（仓库内包，`sdk-ts/`）｜契约金档：
 > [`docs/sdk-contract.md`](./sdk-contract.md)（冻结，本包为其 TS 镜像）
-> ｜Python 对应物：`sdk/wfp_sdk/`（`wfp-sdk` 0.3.1，PyPI）
+> ｜Python 对应物：`sdk/wfp_sdk/`（`wfp-sdk` 0.4.0，PyPI）
 > ｜npm 发布延后（2026-12-08 裁决①）——无 dist 构建产物，消费方直接引
 > `src/`，发布为后续独立小批。
 
