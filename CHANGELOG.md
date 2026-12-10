@@ -8,6 +8,28 @@
 
 ---
 
+## [未发布]
+
+### C4 外部接入（c-series）
+
+- **`wfp-check/` 离线校验子项目**（仓库本地子项目：`.gitignore` /
+  `.dockerignore` 登记，不入库、不进 docker context）：面向外部仓库 CI
+  与提交前自查的 WFP 工作流定义离线校验器——结构 / 拓扑 / 常用节点配置
+  规则子集镜像平台 `wfp validate` 校验链，仅依赖 PyYAML（零 pydantic、
+  零平台代码）；`wfp-check validate <file|dir> [--json]` 四态报告
+  （pass/fail/skip/load_error）+ exit 2>1>0 口径与平台一致。
+- **等价性证据**：双 CLI 对跑 **16/16 一致**（6 valid + 10 invalid
+  fixtures，exit code 与逐文件判定全对齐；活证据
+  `wfp-check/scripts/equivalence_vs_platform.py` + 固化断言 58 项
+  pytest / ruff 全绿）；边界声明显式化（GraphCompiler 编译期校验、
+  统一输入引用依赖边、control_flow/llm 等深配置语义不在离线范围，
+  详见 `wfp-check/README.md`）。
+- 余项（用户行动项）：PyPI 上架（`python -m build` + twine；License
+  法人主体待定）；接入 2 个外部仓库 CI（GitHub Actions / GitLab
+  模板已备）。
+
+---
+
 ## [0.4.0] - 2026-12-09
 
 ### C2 宿主 Demo（c-series）

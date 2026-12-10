@@ -82,3 +82,7 @@ DEVELOPMENT.md
 # 报告摘要数字入 exit-record，重档按需复制 _drills/）
 delivery/
 backups/
+
+# C4 离线校验子项目（wfp-check：仓库本地子项目不入库，发布走 PyPI；
+# 规则常量镜像 src/orchestration_platform 对应模块——见 wfp-check/README.md）
+wfp-check/

@@ -50,6 +50,7 @@ examples
 scripts
 sdk
 oem
+wfp-check
 
 # Python 冗余
 **/__pycache__
